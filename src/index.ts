@@ -180,6 +180,9 @@ export interface JWTOption<
 	name?: Name
 	/**
 	 * JWT Secret
+	 *
+	 * `string` and `Uint8Array` are HMAC secrets (HS256, HS384, HS512).
+	 * An asymmetric `alg` (eg. RS256) requires a `CryptoKey`, `KeyObject` or `JWK`
 	 */
 	secret: string | Uint8Array | CryptoKey | JWK | KeyObject
 	/**
@@ -202,6 +205,24 @@ JWTOption<Name, Schema>) => {
 
 	const key =
 		typeof secret === 'string' ? new TextEncoder().encode(secret) : secret
+
+	const { alg } = defaultValues
+
+	if (key instanceof Uint8Array) {
+		if (alg && !alg.startsWith('HS'))
+			throw new Error(
+				`${alg} requires secret to be a CryptoKey, KeyObject or JWK instead of string or Uint8Array`
+			)
+
+		if (
+			/-----BEGIN [A-Z0-9 ]*(PUBLIC KEY|CERTIFICATE)/.test(
+				new TextDecoder().decode(key)
+			)
+		)
+			throw new Error(
+				"secret can't be a PEM public key or certificate, import it as a CryptoKey, KeyObject or JWK instead"
+			)
+	}
 
 	const validator = schema
 		? getSchemaValidator(schema, {
@@ -360,9 +381,12 @@ JWTOption<Name, Schema>) => {
 
 			try {
 				const data: any = (
-					await (options
-						? jwtVerify(jwt, key, options)
-						: jwtVerify(jwt, key))
+					await jwtVerify(jwt, key, {
+						...options,
+						// Never trust `alg` from the token when one is configured
+						algorithms:
+							options?.algorithms ?? (alg ? [alg] : undefined)
+					})
 				).payload
 
 				if (validator && !validator.Check(data))
