@@ -1,3 +1,9 @@
+# 1.4.3 - 29 Dec 2026
+Security:
+- `verify` only accepts the configured `alg`, unless `algorithms` is passed in options
+- throw if `secret` is a string or Uint8Array while `alg` is not HS256, HS384 or HS512
+- throw if `secret` is a PEM public key or certificate, import it as a CryptoKey, KeyObject or JWK instead
+
 # 1.4.2 - 24 Apr 2026
 Chore:
 - Published under @elysia scope

@@ -1,7 +1,7 @@
 {
     "name": "@elysia/jwt",
     "description": "Elysia plugin to integrate JSON Web Tokens (JWT)",
-    "version": "1.4.2",
+    "version": "1.4.3",
     "author": {
         "name": "saltyAom",
         "url": "https://github.com/SaltyAom",
